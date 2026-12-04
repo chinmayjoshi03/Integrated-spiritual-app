@@ -7,7 +7,7 @@ import { Platform } from 'react-native';
 //   2. Expo Go / dev build  — the laptop serving the JS bundle (follows Wi-Fi IP changes)
 //   3. DEPLOYED_API_URL     — the live backend
 const API_PORT = 5001;
-const DEPLOYED_API_URL = 'https://spiritual.techeinnovation.com';
+const DEPLOYED_API_URL = 'https://thekarmvajraomniversity.org';
 
 function resolveBaseUrl(): string {
   const fromEnv = process.env.EXPO_PUBLIC_API_URL?.trim();
@@ -431,7 +431,8 @@ export async function apiSaveMeditationProgress(
 ) {
   return request<{ message: string; progress: any }>(`/api/meditation/${id}/progress`, {
     method: 'POST',
-    body: JSON.stringify({ progress_seconds: listenedSec, completed }),
+    // The backend reads camelCase progressSeconds (same as the website).
+    body: JSON.stringify({ progressSeconds: Math.max(0, Math.floor(listenedSec)), completed }),
     ...authHeader(token),
   });
 }
@@ -606,10 +607,13 @@ export async function apiRegisterForEvent(token: string, eventId: number) {
 }
 
 export async function apiJoinEventSession(token: string, eventId: number) {
-  return request<{ message: string; meeting_url: string }>(`/api/events/${eventId}/session/join`, {
-    method: 'POST',
-    ...authHeader(token),
-  });
+  // The backend returns the Meet link as redirect_url; expose it as meeting_url for the screens.
+  const res = await request<{ message: string; redirect_url?: string; meeting_url?: string }>(
+    `/api/events/${eventId}/session/join`,
+    { method: 'POST', ...authHeader(token) }
+  );
+  if (res.error || !res.data) return res;
+  return { ...res, data: { ...res.data, meeting_url: res.data.meeting_url ?? res.data.redirect_url ?? '' } };
 }
 
 export async function apiHeartbeatEventSession(token: string, eventId: number) {
@@ -815,8 +819,10 @@ export async function apiGetShopOrders(token: string) {
   const raw: any[] = Array.isArray(res.data) ? res.data : (res.data?.orders ?? []);
   // Normalise — handle both old flat schema and new order_items nested schema
   const orders: ShopOrder[] = raw.map((o) => {
-    const items: ShopOrderItem[] = Array.isArray(o.order_items)
-      ? o.order_items.map((i: any) => ({
+    // /api/orders/my-orders returns line items as `items`.
+    const rawItems = Array.isArray(o.order_items) ? o.order_items : Array.isArray(o.items) ? o.items : null;
+    const items: ShopOrderItem[] = rawItems
+      ? rawItems.map((i: any) => ({
           product_id: i.product_id ?? null,
           product_name: i.product_name ?? i.name ?? '',
           product_image_url: i.product_image_url ?? i.image_url ?? null,

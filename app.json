@@ -2,7 +2,7 @@
   "expo": {
     "name": "The Karm Vajra",
     "slug": "Integrated-spiritual-app",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "integratedspiritualapp",
@@ -12,6 +12,7 @@
     },
     "android": {
       "package": "com.integratedspiritualapp.app",
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#F8F5ED",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

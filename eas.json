@@ -7,7 +7,7 @@
       "developmentClient": true,
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://spiritual.techeinnovation.com"
+        "EXPO_PUBLIC_API_URL": "https://thekarmvajraomniversity.org"
       }
     },
     "preview": {
@@ -16,7 +16,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://spiritual.techeinnovation.com"
+        "EXPO_PUBLIC_API_URL": "https://thekarmvajraomniversity.org"
       }
     },
     "production": {
@@ -24,7 +24,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://spiritual.techeinnovation.com"
+        "EXPO_PUBLIC_API_URL": "https://thekarmvajraomniversity.org"
       }
     }
   },
