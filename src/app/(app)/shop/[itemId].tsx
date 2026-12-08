@@ -11,6 +11,7 @@ import {
   Text,
   useWindowDimensions,
   View,
+  type ScrollViewInstance,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -217,7 +218,7 @@ function Gallery({ images }: { images: string[] }) {
   const { width } = useWindowDimensions();
   const slideWidth = Math.min(width, 760) - 32;
   const [index, setIndex] = useState(0);
-  const scroller = useRef<ScrollView>(null);
+  const scroller = useRef<ScrollViewInstance>(null);
   const go = (i: number) => { setIndex(i); scroller.current?.scrollTo({ x: i * slideWidth, animated: true }); };
   return <View style={{ gap: 10 }}>
     <ScrollView

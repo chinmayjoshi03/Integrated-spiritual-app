@@ -33,12 +33,16 @@ export const BASE_URL = resolveBaseUrl();
  * Two cases still need fixing up on a phone:
  *   • a relative path ("/api/…") when BACKEND_URL is not set on the server
  *   • a "localhost" origin, which a physical device cannot reach
- * In both cases we point the URL at this app's BASE_URL instead.
+ *   • the retired spiritual.techeinnovation.com domain, which no longer resolves
+ *     (still stored in older DB rows / a stale server BACKEND_URL)
+ * In all cases we point the URL at this app's BASE_URL instead.
  */
 export function resolveMediaUrl(url: string | null | undefined): string {
   if (!url) return '';
   if (url.startsWith('/')) return `${BASE_URL}${url}`;
-  const match = url.match(/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/.*)$/i);
+  const match = url.match(
+    /^https?:\/\/(localhost|127\.0\.0\.1|spiritual\.techeinnovation\.com)(:\d+)?(\/.*)$/i,
+  );
   if (match) return `${BASE_URL}${match[3]}`;
   return url;
 }

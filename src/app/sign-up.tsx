@@ -9,8 +9,24 @@ import { useSession } from '@/context/auth-context';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Backend rule (utils/userProfile.js): 7–15 digits, optional leading "+".
-const normalisePhone = (value: string) => value.replace(/[\s().-]/g, '');
+// Numbers typed without a country code default to India (+91).
+const DEFAULT_COUNTRY_CODE = '+91';
+const normalisePhone = (value: string) => {
+  let digits = value.replace(/[\s().-]/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('00')) digits = `+${digits.slice(2)}`;
+  if (digits.startsWith('+')) return digits;
+  // Drop a national trunk "0" (e.g. 098765 43210) before adding the default code.
+  return `${DEFAULT_COUNTRY_CODE}${digits.replace(/^0+/, '')}`;
+};
 const PHONE_RE = /^\+?\d{7,15}$/;
+// Mirrors backend validatePassword (utils/validators.js).
+const passwordProblem = (value: string) => {
+  if (value.length < 8) return 'Password must be at least 8 characters.';
+  if (!/[a-zA-Z]/.test(value)) return 'Password must contain at least one letter.';
+  if (!/[0-9]/.test(value)) return 'Password must contain at least one number.';
+  return null;
+};
 
 export default function SignUp() {
   const { signUp } = useSession();
@@ -30,7 +46,8 @@ export default function SignUp() {
     if (!EMAIL_RE.test(email.trim())) return setError('Please enter a valid email address.');
     if (!PHONE_RE.test(normalisePhone(phoneNumber))) return setError('Enter a valid phone number with 7 to 15 digits.');
     if (!dateOfBirth) return setError('Please choose your date of birth.');
-    if (password.length < 6) return setError('Password must be at least 6 characters.');
+    const pwError = passwordProblem(password);
+    if (pwError) return setError(pwError);
     if (password !== confirm) return setError('Passwords do not match.');
 
     setLoading(true);
@@ -60,18 +77,18 @@ export default function SignUp() {
         <Field label="Email address" placeholder="you@example.com" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
         <Field
           label="Phone number"
-          placeholder="+91 98765 43210"
+          placeholder="98765 43210"
           value={phoneNumber}
           onChangeText={setPhoneNumber}
           keyboardType="phone-pad"
           autoComplete="tel"
-          hint="Include country code if needed."
+          hint="India (+91) is used by default. For other countries, start with + and the country code."
         />
         <DateField label="Date of birth" value={dateOfBirth} onChange={setDateOfBirth} maximumDate={new Date()} />
         <View style={authStyles.passwordWrap}>
           <Field
             label="Password"
-            placeholder="At least 6 characters"
+            placeholder="8+ characters, with a letter and a number"
             value={password}
             onChangeText={setPassword}
             secureTextEntry={!showPassword}
