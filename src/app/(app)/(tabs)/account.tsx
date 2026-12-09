@@ -34,6 +34,8 @@ export default function AccountScreen() {
   const profileLinks: LinkRow[] = [
     { label: 'Edit profile', route: '/edit-profile', icon: 'person-circle-outline', subtitle: 'Photo, name, phone and date of birth' },
     { label: 'My Journey', route: '/journey', icon: 'trail-sign-outline', subtitle: 'Your practice and learning at a glance' },
+    { label: 'Mood journal', route: '/mood-history', icon: 'happy-outline', subtitle: 'Your private check-ins and mood trends' },
+    { label: 'Personal routines', route: '/routines', icon: 'repeat-outline', subtitle: 'Build and track your daily practice' },
     { label: 'Settings', route: '/settings', icon: 'settings-outline', subtitle: 'Password, notifications and preferences' },
   ];
   const activityLinks: LinkRow[] = [

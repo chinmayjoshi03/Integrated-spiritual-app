@@ -1111,6 +1111,10 @@ export type SadhanaEntry = {
   meditation_title?: string | null;
   meditation_media_type?: 'audio' | 'video' | null;
   meditation_media_url?: string | null;
+  activity_source?: 'admin' | 'mood_personalized';
+  mood_name?: string | null;
+  mood_summary?: string | null;
+  recommendations?: { courses?: { id: number; title: string; price?: number }[]; meditations?: { id: number; title: string; price?: number }[] };
 };
 
 /** One day in the activity calendar (GET /api/sadhana/calendar). */
@@ -1505,4 +1509,39 @@ export async function apiGetAboutContent(): Promise<Partial<AboutContent> | null
   const res = await request<any>('/api/site-content/about');
   if (res.error || !res.data) return null;
   return (res.data.about ?? res.data.content ?? res.data) as Partial<AboutContent>;
+}
+
+
+// ── Mood check-ins and personal routines ──────────────────────────────────────
+export type MoodPrompt = { en: string; hi: string };
+export type MoodCheckin = {
+  id: number; checkin_date: string; confidence: number; summary: string;
+  activity_suggestion: string; mood_slug: string; mood_name: string;
+  recommendations?: { courses?: { id: number; title: string; price?: number }[]; meditations?: { id: number; title: string; price?: number }[] };
+};
+export type MoodRoutine = {
+  id: number; title: string; description: string; duration_minutes: number; reminder_time: string;
+  start_date: string; end_date: string; is_active: boolean; completed_days: number; completed_today: boolean;
+  current_streak: number; best_streak: number; recent_completion_dates: string[];
+};
+export async function apiGetMoodPrompt(token: string) {
+  return request<{ prompt: MoodPrompt; checkinDate: string }>('/api/mood/prompt', authHeader(token));
+}
+export async function apiSubmitMoodCheckin(token: string, payload: { response: string; prompt: string; language: 'en' | 'hi' }) {
+  return request<{ checkin: MoodCheckin }>('/api/mood/checkins', { method: 'POST', ...authHeader(token), body: JSON.stringify(payload) });
+}
+export async function apiGetMoodHistory(token: string) {
+  return request<{ checkins: MoodCheckin[] }>('/api/mood/checkins/mine', authHeader(token));
+}
+export async function apiGetMyRoutines(token: string) {
+  return request<{ routines: MoodRoutine[] }>('/api/mood/routines', authHeader(token));
+}
+export async function apiCreateRoutine(token: string, payload: { title: string; description: string; durationMinutes: number; reminderTime: string; days: number }) {
+  return request<{ routine: MoodRoutine }>('/api/mood/routines', { method: 'POST', ...authHeader(token), body: JSON.stringify(payload) });
+}
+export async function apiCompleteRoutine(token: string, routineId: number) {
+  return request<{ completed: boolean }>(`/api/mood/routines/${routineId}/complete`, { method: 'POST', ...authHeader(token) });
+}
+export async function apiSetRoutineActive(token: string, routineId: number, isActive: boolean) {
+  return request<{ updated: boolean }>(`/api/mood/routines/${routineId}`, { method: 'PATCH', ...authHeader(token), body: JSON.stringify({ isActive }) });
 }

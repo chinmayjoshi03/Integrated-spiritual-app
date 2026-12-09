@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEvent } from 'expo';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -45,7 +45,7 @@ export default function LessonScreen() {
     setLoading(false);
   }, [session, cId]);
 
-  useEffect(() => { void load(); }, [load]);
+  useFocusEffect(useCallback(() => { void load(); }, [load]));
 
   const lessons = detail?.lessons ?? [];
   const index = lessons.findIndex((l) => l.id === lId);
@@ -114,12 +114,20 @@ function VideoLesson({ lesson, courseId, session, onCompleted }: LessonProps) {
   // Resume where the member left off once the video is ready.
   const { status } = useEvent(player, 'statusChange', { status: player.status });
   const resumed = useRef(false);
+  // expo-video exposes currentTime as an imperative player control.
+  // eslint-disable-next-line react-hooks/immutability
   useEffect(() => {
     if (status === 'readyToPlay' && !resumed.current) {
       resumed.current = true;
-      if (lesson.watched_sec > 0 && !lesson.completed) player.currentTime = lesson.watched_sec;
+      if (lesson.watched_sec > 0 && !lesson.completed) {
+        // eslint-disable-next-line react-hooks/immutability
+        player.currentTime = lesson.watched_sec;
+      }
     }
-    if (status === 'error') setError('This video could not be played. Please check your connection and try again.');
+    if (status === 'error') {
+      const timer = setTimeout(() => setError('This video could not be played. Please check your connection and try again.'), 0);
+      return () => clearTimeout(timer);
+    }
   }, [status, player, lesson.watched_sec, lesson.completed]);
 
   const { currentTime } = useEvent(player, 'timeUpdate', { currentTime: player.currentTime, currentLiveTimestamp: null, currentOffsetFromLive: null, bufferedPosition: 0 });
@@ -143,8 +151,9 @@ function VideoLesson({ lesson, courseId, session, onCompleted }: LessonProps) {
   useEffect(() => {
     if (completed) return;
     if (duration > 0 && currentTime / duration >= 0.9) {
-      setCompleted(true);
+      const timer = setTimeout(() => setCompleted(true), 0);
       void save(true).then(() => onCompleted());
+      return () => clearTimeout(timer);
       return;
     }
     if (Math.abs(currentTime - lastSaved.current) >= 15) void save(false);

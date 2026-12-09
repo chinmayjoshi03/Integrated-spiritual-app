@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useAudioPlayer, useAudioPlayerStatus, setAudioModeAsync } from 'expo-audio';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -54,7 +54,7 @@ export default function MeditationPlayerScreen() {
   const [error, setError] = useState<string | null>(null);
 
   // Audio state
-  const [audioUrl, setAudioUrl] = useState<string>('');
+  const audioUrl = meditation && session ? getAudioUrl(meditation.audio_filename, session) : '';
   const player = useAudioPlayer(audioUrl ? { uri: audioUrl } : null);
   const status = useAudioPlayerStatus(player);
   const [isCompleted, setIsCompleted] = useState(false);
@@ -68,7 +68,7 @@ export default function MeditationPlayerScreen() {
   const durationSec = Math.floor((status.duration ?? meditation?.duration_sec ?? 0));
 
   // Pulse animation for breathing circle
-  const pulseAnim = useRef(new Animated.Value(1)).current;
+  const [pulseAnim] = useState(() => new Animated.Value(1));
 
   // Pulse Loop animation
   useEffect(() => {
@@ -118,9 +118,7 @@ export default function MeditationPlayerScreen() {
     setLoading(false);
   }, [session, meditationId]);
 
-  useEffect(() => {
-    loadDetail();
-  }, [loadDetail]);
+  useFocusEffect(useCallback(() => { void loadDetail(); }, [loadDetail]));
 
   // Set audio mode & load URL when meditation is ready
   useEffect(() => {
@@ -132,8 +130,6 @@ export default function MeditationPlayerScreen() {
       interruptionMode: 'duckOthers',
     }).catch(console.error);
 
-    const url = getAudioUrl(meditation.audio_filename, session);
-    if (url) setAudioUrl(url);
   }, [meditation, session]);
 
   // Auto-play once player is ready
@@ -147,11 +143,14 @@ export default function MeditationPlayerScreen() {
   // Track completion
   useEffect(() => {
     if (status.didJustFinish && !isCompleted) {
-      setIsCompleted(true);
-      setShowCompleteModal(true);
+      const timer = setTimeout(() => {
+        setIsCompleted(true);
+        setShowCompleteModal(true);
+      }, 0);
       if (session && meditation) {
         apiSaveMeditationProgress(session, meditation.id, durationSec || positionSec, true);
       }
+      return () => clearTimeout(timer);
     }
   }, [status.didJustFinish]);
 
