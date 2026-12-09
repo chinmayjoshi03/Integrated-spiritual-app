@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -37,7 +37,7 @@ export default function CoursesScreen() {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterKey>('all');
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     if (!session) return;
     setLoading(true);
     apiGetCourses(session).then((res) => {
@@ -45,7 +45,7 @@ export default function CoursesScreen() {
       else setCourses(res.data?.courses ?? []);
       setLoading(false);
     });
-  }, [session]);
+  }, [session]));
 
   const enrolled  = courses.filter((c) => c.enrolled);
   const available = courses.filter((c) => !c.enrolled);

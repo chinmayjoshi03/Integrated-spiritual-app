@@ -1,7 +1,7 @@
 import { FontAwesome5, Ionicons } from '@expo/vector-icons';
 
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AppHeader, Card, Pill, Screen, SectionTitle, ui } from '@/components/karma-ui';
@@ -31,7 +31,7 @@ function formatMin(sec: number | null | undefined): string {
 export default function LearnScreen() {
   const { session } = useSession();
   const params = useLocalSearchParams<{ segment?: string }>();
-  const [segment, setSegment] = useState<Segment>('courses');
+  const [segment, setSegment] = useState<Segment>(() => params.segment === 'meditations' ? 'meditations' : 'courses');
 
   // ── Courses state ──────────────────────────────────────────────────────────
   const [courses, setCourses] = useState<Course[]>([]);
@@ -76,20 +76,13 @@ export default function LearnScreen() {
     if (s === 'meditations' && !medsLoaded) fetchMeditations();
   }, [medsLoaded, fetchMeditations]);
 
-  // If navigated with ?segment=meditations (e.g. from Home "Explore meditations")
-  useEffect(() => {
-    if (params.segment === 'meditations') {
-      handleSegment('meditations');
-    }
-  }, [params.segment, handleSegment]);
-
   // Refetch on focus so purchases made on the detail screen (which unlock
   // meditations) are reflected when the user navigates back here.
   useFocusEffect(
     useCallback(() => {
       fetchCourses();
-      if (medsLoadedRef.current) fetchMeditations();
-    }, [fetchCourses, fetchMeditations])
+      if (segment === 'meditations' || medsLoadedRef.current) fetchMeditations();
+    }, [fetchCourses, fetchMeditations, segment])
   );
 
   const inProgress = courses.find((c) => (c.progress_pct ?? 0) > 0 && (c.progress_pct ?? 0) < 100);

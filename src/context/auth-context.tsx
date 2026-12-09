@@ -64,14 +64,13 @@ export function SessionProvider({ children }: PropsWithChildren) {
   // When a saved session is restored from storage, reload user profile from the backend
   useEffect(() => {
     if (!session) {
-      setUser(null);
       return;
     }
 
     // Clean up any legacy demo bypass token
     if (session === 'demo-token-bypass') {
       setSession(null);
-      setUser(null);
+      setTimeout(() => setUser(null), 0);
       return;
     }
 

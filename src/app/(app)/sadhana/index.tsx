@@ -111,6 +111,23 @@ export default function SadhanaScreen() {
                     </Text>
                   )}
 
+                  {sadhana.activity_source === 'mood_personalized' && (
+                    <Text style={styles.personalizedNote}>
+                      Suggested for how you’re feeling today{sadhana.mood_name ? ` · ${sadhana.mood_name}` : ''}. Your written reflection stays private.
+                    </Text>
+                  )}
+
+                  {sadhana.activity_source === 'mood_personalized' && (
+                    <View style={styles.optionalRecommendations}>
+                      {[...(sadhana.recommendations?.courses || []).map((item) => ({ ...item, kind: 'Course', path: `/courses/${item.id}` })), ...(sadhana.recommendations?.meditations || []).map((item) => ({ ...item, kind: 'Meditation', path: `/meditation/${item.id}` }))].map((item) => (
+                        <Pressable key={`${item.kind}-${item.id}`} onPress={() => router.push(item.path as any)} style={styles.recommendationRow}>
+                          <Text style={styles.recommendationText} numberOfLines={1}>{item.kind} · {item.title}</Text>
+                          <Text style={styles.recommendationPrice}>{Number(item.price || 0) > 0 ? `₹${Number(item.price).toLocaleString('en-IN')}` : 'Free'} ›</Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                  )}
+
                   {sadhana.content_type && sadhana.content_type !== 'text' ? (
                     <Pressable
                       style={styles.openBtn}
@@ -273,6 +290,11 @@ const styles = StyleSheet.create({
   },
   openBtnText: { color: Palette.goldDark, fontSize: 15, fontWeight: '700', flex: 1 },
   completeBtnText: { color: Palette.surface, fontSize: 15, fontWeight: '700' },
+  personalizedNote: { color: Palette.goldDark, fontSize: 12, marginTop: -4 },
+  optionalRecommendations: { gap: 8 },
+  recommendationRow: { minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: Palette.goldSoft },
+  recommendationText: { flex: 1, color: Palette.charcoal, fontSize: 12 },
+  recommendationPrice: { color: Palette.goldDark, fontSize: 12, fontFamily: BrandFonts.bodySemi },
 
   // Stats
   statsRow: { flexDirection: 'row', gap: 12 },

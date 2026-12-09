@@ -39,14 +39,12 @@ const SECTIONS: { key: Section; label: string; icon: React.ComponentProps<typeof
 
 export default function ConnectScreen() {
   const params = useLocalSearchParams<{ segment?: string }>();
-  const [section, setSection] = useState<Section>('community');
-
-  // Allow deep links like /connect?segment=volunteering
-  useEffect(() => {
-    if (params.segment === 'events' || params.segment === 'volunteering' || params.segment === 'community') {
-      setSection(params.segment);
-    }
-  }, [params.segment]);
+  // Deep links such as /connect?segment=volunteering select the initial section.
+  const [section, setSection] = useState<Section>(() =>
+    params.segment === 'events' || params.segment === 'volunteering' || params.segment === 'community'
+      ? params.segment
+      : 'community'
+  );
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
@@ -217,7 +215,7 @@ function VolunteeringSection() {
   // Reload when returning to the tab so application status stays fresh
   // (via a ref, so typing doesn't also trigger this).
   const loadRef = useRef(load);
-  loadRef.current = load;
+  useEffect(() => { loadRef.current = load; }, [load]);
   const firstFocus = useRef(true);
   useFocusEffect(useCallback(() => {
     if (firstFocus.current) { firstFocus.current = false; return; }

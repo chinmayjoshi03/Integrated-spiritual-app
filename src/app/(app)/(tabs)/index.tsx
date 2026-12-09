@@ -31,6 +31,10 @@ import {
   apiGetCourses,
   apiGetMeditationStats,
   apiGetUnreadCount,
+  apiGetMyRoutines,
+  apiGetMoodHistory,
+  type MoodCheckin,
+  type MoodRoutine,
 } from '@/services/api';
 
 export default function HomeScreen() {
@@ -44,6 +48,8 @@ export default function HomeScreen() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [savedCount, setSavedCount] = useState(0);
+  const [routines, setRoutines] = useState<MoodRoutine[]>([]);
+  const [moodCheckins, setMoodCheckins] = useState<MoodCheckin[]>([]);
   const [loading, setLoading] = useState(true);
   const [announcement, setAnnouncement] = useState<SiteAnnouncement | null>(null);
   const [announcementVisible, setAnnouncementVisible] = useState(false);
@@ -67,7 +73,9 @@ export default function HomeScreen() {
         apiGetCourses(session),
         apiGetUnreadCount(session),
         apiGetBookmarks(session),
-      ]).then(([statsRes, coursesRes, countRes, savedRes]) => {
+        apiGetMyRoutines(session),
+        apiGetMoodHistory(session),
+      ]).then(([statsRes, coursesRes, countRes, savedRes, routinesRes, moodRes]) => {
         if (savedRes.status === 'fulfilled' && savedRes.value.data) {
           setSavedCount(savedRes.value.data.items.length);
         }
@@ -80,6 +88,12 @@ export default function HomeScreen() {
         if (countRes.status === 'fulfilled') {
           setUnreadCount(countRes.value);
         }
+        if (routinesRes.status === 'fulfilled' && routinesRes.value.data) {
+          setRoutines(routinesRes.value.data.routines);
+        }
+        if (moodRes.status === 'fulfilled' && moodRes.value.data) {
+          setMoodCheckins(moodRes.value.data.checkins);
+        }
         setLoading(false);
       });
     }, [session])
@@ -87,6 +101,8 @@ export default function HomeScreen() {
 
   const enrolledCourses = courses.filter((c) => c.enrolled);
   const mostRecentCourse = enrolledCourses.find((c) => (c.progress_pct ?? 0) > 0 && (c.progress_pct ?? 0) < 100) ?? enrolledCourses[0] ?? null;
+  const todayIndia = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const todayMood = moodCheckins.find((entry) => entry.checkin_date === todayIndia) ?? null;
 
   return (
     <Screen>
@@ -302,6 +318,23 @@ export default function HomeScreen() {
           </Pressable>
         </Card>
 
+        {/* Wellbeing tools follow Saved Items and Shop to keep the main learning cards first. */}
+        <Card style={styles.widget}>
+          <View style={styles.widgetIconRow}><View style={styles.widgetIconBadge}><Ionicons name="sparkles-outline" size={18} color={Palette.goldDark} /></View><Text style={styles.widgetTitle}>Mood Analysis</Text></View>
+          <Text style={styles.widgetValue} numberOfLines={1}>{todayMood?.mood_name || 'Your daily reflection'}</Text>
+          <Text style={ui.small} numberOfLines={2}>{todayMood?.activity_suggestion || 'Your patterns and suggested activity appear after your evening check-in.'}</Text>
+          <Pressable style={styles.widgetBtn} onPress={() => router.push('/mood-history' as any)}><Text style={styles.widgetBtnText}>View analysis</Text></Pressable>
+        </Card>
+
+        <Card style={styles.widget}>
+          <View style={styles.widgetIconRow}><View style={styles.widgetIconBadge}><Ionicons name="repeat-outline" size={18} color={Palette.goldDark} /></View><Text style={styles.widgetTitle}>Personal Routines</Text></View>
+          {routines.some((routine) => routine.is_active) ? <><Text style={styles.widgetValue}>{routines.find((routine) => routine.is_active)?.current_streak ?? 0} day streak</Text><Text style={ui.small}>{routines.filter((routine) => routine.is_active).length} active · {routines.find((routine) => routine.is_active)?.completed_days ?? 0} practice days</Text></> : <Text style={ui.small}>Build a daily practice and track your personal streak.</Text>}
+          <View style={styles.routineWidgetActions}>
+            <Pressable style={styles.widgetBtn} onPress={() => router.push('/routines' as any)}><Text style={styles.widgetBtnText}>View routines</Text></Pressable>
+            <Pressable style={styles.quickAddRoutine} accessibilityRole="button" accessibilityLabel="Create a routine" onPress={() => router.push('/routines?create=1' as any)}><Ionicons name="add" size={19} color={Palette.goldDark} /><Text style={styles.quickAddRoutineText}>New</Text></Pressable>
+          </View>
+        </Card>
+
       </View>
 
       {/* ── Daily Sadhana shortcut ── */}
@@ -393,6 +426,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   heroArt: { marginLeft: 8, alignItems: 'center', justifyContent: 'center' },
+
+  routineWidgetActions: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  quickAddRoutine: { flexDirection: 'row', alignItems: 'center', gap: 3, borderWidth: 1, borderColor: Palette.line, paddingHorizontal: 11, paddingVertical: 8, borderRadius: 14 },
+  quickAddRoutineText: { color: Palette.goldDark, fontSize: 13, fontWeight: '700' },
 
   // Stats grid
   statsLoading: { paddingVertical: 24, alignItems: 'center' },

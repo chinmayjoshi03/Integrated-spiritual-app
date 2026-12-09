@@ -1,8 +1,11 @@
 import { Stack } from 'expo-router';
+import MoodCheckinGate from '@/components/MoodCheckinGate';
 
 /** Every screen behind sign-in. Members only — admin accounts use the website. */
 export default function AuthenticatedLayout() {
   return (
+    <>
+    <MoodCheckinGate />
     <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
       <Stack.Screen name="(tabs)" />
 
@@ -27,6 +30,8 @@ export default function AuthenticatedLayout() {
       {/* Account */}
       <Stack.Screen name="edit-profile" />
       <Stack.Screen name="journey" />
+      <Stack.Screen name="mood-history" />
+      <Stack.Screen name="routines" />
       <Stack.Screen name="settings" />
       <Stack.Screen name="bookmarks" />
       <Stack.Screen name="notifications" />
@@ -42,5 +47,6 @@ export default function AuthenticatedLayout() {
       <Stack.Screen name="support/new" />
       <Stack.Screen name="support/[ticketId]" />
     </Stack>
+    </>
   );
 }
