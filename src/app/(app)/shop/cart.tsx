@@ -41,6 +41,7 @@ export default function CartScreen() {
 
   // Delivery address fields
   const [fullName, setFullName] = useState(user?.name ?? '');
+  const [email, setEmail] = useState(user?.email ?? '');
   const [phone, setPhone] = useState('');
   const [line1, setLine1] = useState('');
   const [line2, setLine2] = useState('');
@@ -90,8 +91,11 @@ export default function CartScreen() {
   };
 
   const validateAddress = (): string | null => {
-    if (!fullName.trim() || !phone.trim() || !line1.trim() || !city.trim() || !stateName.trim() || !pin.trim()) {
+    if (!fullName.trim() || !email.trim() || !phone.trim() || !line1.trim() || !city.trim() || !stateName.trim() || !pin.trim()) {
       return 'Please fill in all required delivery fields.';
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      return 'Please enter a valid email address.';
     }
     return null;
   };
@@ -102,7 +106,7 @@ export default function CartScreen() {
     setCheckoutOpen(true);
   };
 
-  const addressStr = [fullName, `Phone: ${phone}`, line1, line2, `${city}, ${stateName} ${pin}`, country]
+  const addressStr = [fullName, `Email: ${email.trim()}`, `Phone: ${phone}`, line1, line2, `${city}, ${stateName} ${pin}`, country]
     .filter(Boolean).join('\n');
 
   const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
@@ -221,6 +225,7 @@ export default function CartScreen() {
               <SectionTitle>Delivery details</SectionTitle>
               <Card style={styles.addressCard}>
                 <Field label="Full name *" value={fullName} onChange={setFullName} placeholder="Your full name" />
+                <Field label="Email *" value={email} onChange={setEmail} placeholder="you@example.com" keyboardType="email-address" />
                 <Field label="Phone number *" value={phone} onChange={setPhone} placeholder="+91 ..." keyboardType="phone-pad" />
                 <Field label="Address line 1 *" value={line1} onChange={setLine1} placeholder="House number, street, area" />
                 <Field label="Address line 2" value={line2} onChange={setLine2} placeholder="Landmark, apartment (optional)" />
@@ -307,6 +312,7 @@ function Field({
         placeholder={placeholder}
         placeholderTextColor={Palette.stoneLight}
         keyboardType={keyboardType ?? 'default'}
+        autoCapitalize={keyboardType === 'email-address' ? 'none' : 'sentences'}
         maxLength={maxLength}
       />
     </View>

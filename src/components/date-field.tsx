@@ -12,6 +12,14 @@ const toDate = (value: string) => {
   const [y, m, d] = value.split('-').map(Number);
   return y && m && d ? new Date(y, m - 1, d) : new Date(2000, 0, 1);
 };
+/**
+ * Earliest selectable date. Always pass an explicit minimumDate: on Android the
+ * picker library falls back to a minimum of 0 (1 Jan 1970) whenever maximumDate
+ * is set without a minimumDate, and clamps any earlier pick (e.g. a 1965
+ * birthday) up to 1970.
+ */
+const DEFAULT_MINIMUM_DATE = new Date(1900, 0, 1);
+
 const fromDate = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 /** "HH:MM" ↔ Date. */
@@ -44,6 +52,7 @@ export function DateField({
   mode = 'date',
   placeholder,
   maximumDate,
+  minimumDate = DEFAULT_MINIMUM_DATE,
   disabled = false,
 }: {
   label: string;
@@ -52,6 +61,7 @@ export function DateField({
   mode?: 'date' | 'time';
   placeholder?: string;
   maximumDate?: Date;
+  minimumDate?: Date;
   disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -94,6 +104,7 @@ export function DateField({
         value={current}
         mode={mode}
         maximumDate={maximumDate}
+        minimumDate={isTime ? undefined : minimumDate}
         onValueChange={(_e, d) => { setOpen(false); commit(d); }}
         onDismiss={() => setOpen(false)}
       />
@@ -112,6 +123,7 @@ export function DateField({
               mode={mode}
               display="spinner"
               maximumDate={maximumDate}
+              minimumDate={isTime ? undefined : minimumDate}
               onValueChange={(_e, d) => commit(d)}
               themeVariant="light"
             />

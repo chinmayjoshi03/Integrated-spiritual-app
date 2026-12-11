@@ -61,11 +61,11 @@ type ApiResponse<T> = {
 
 async function request<T>(
   endpoint: string,
-  options: RequestInit = {}
+  { timeoutMs = 15000, ...options }: RequestInit & { timeoutMs?: number } = {}
 ): Promise<ApiResponse<T>> {
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 15000);
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
     const response = await fetch(`${BASE_URL}${endpoint}`, {
       ...options,
@@ -1505,4 +1505,69 @@ export async function apiGetAboutContent(): Promise<Partial<AboutContent> | null
   const res = await request<any>('/api/site-content/about');
   if (res.error || !res.data) return null;
   return (res.data.about ?? res.data.content ?? res.data) as Partial<AboutContent>;
+}
+
+// ── Spiritual Companion (AI chat) ─────────────────────────────────────────────
+
+export type CompanionConversation = {
+  id: number;
+  user_id: number;
+  title: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type CompanionMessage = {
+  id: number;
+  conversation_id: number;
+  role: 'user' | 'assistant';
+  content: string;
+  model?: string | null;
+  created_at: string;
+};
+
+export type CompanionSource = {
+  sourceType: string;
+  sourceId: number | string;
+  title: string;
+};
+
+export async function apiListCompanionConversations(token: string) {
+  return request<{ conversations: CompanionConversation[] }>('/api/companion/conversations', authHeader(token));
+}
+
+export async function apiCreateCompanionConversation(token: string) {
+  return request<{ conversation: CompanionConversation }>('/api/companion/conversations', {
+    method: 'POST',
+    body: JSON.stringify({}),
+    ...authHeader(token),
+  });
+}
+
+export async function apiListCompanionMessages(token: string, conversationId: number) {
+  return request<{ messages: CompanionMessage[] }>(
+    `/api/companion/conversations/${conversationId}/messages`,
+    authHeader(token),
+  );
+}
+
+/** The backend waits up to 30 s for the AI model, so allow longer than the default timeout. */
+export async function apiSendCompanionMessage(token: string, conversationId: number, content: string) {
+  return request<{
+    userMessage: CompanionMessage;
+    assistantMessage: CompanionMessage;
+    institutionalSources: CompanionSource[];
+  }>(`/api/companion/conversations/${conversationId}/messages`, {
+    method: 'POST',
+    body: JSON.stringify({ content }),
+    timeoutMs: 60000,
+    ...authHeader(token),
+  });
+}
+
+export async function apiDeleteCompanionConversation(token: string, conversationId: number) {
+  return request<{ deleted: boolean }>(`/api/companion/conversations/${conversationId}`, {
+    method: 'DELETE',
+    ...authHeader(token),
+  });
 }

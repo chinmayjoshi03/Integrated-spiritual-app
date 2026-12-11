@@ -270,6 +270,23 @@ export default function HomeScreen() {
           )}
         </Card>
 
+        {/* Widget: Spiritual Companion */}
+        <Card style={styles.widget}>
+          <View style={styles.widgetIconRow}>
+            <View style={styles.widgetIconBadge}>
+              <Ionicons name="sparkles-outline" size={18} color={Palette.goldDark} />
+            </View>
+            <Text style={styles.widgetTitle}>Spiritual Companion</Text>
+          </View>
+          <Text style={ui.small}>A thoughtful space for reflection, practice, and learning.</Text>
+          <Pressable
+            style={styles.widgetBtn}
+            onPress={() => router.push('/companion' as any)}
+          >
+            <Text style={styles.widgetBtnText}>Start a conversation</Text>
+          </Pressable>
+        </Card>
+
         {/* Widget 3: Saved Items */}
         <Card style={styles.widget}>
           <View style={styles.widgetIconRow}>

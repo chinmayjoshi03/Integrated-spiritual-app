@@ -33,6 +33,7 @@ export default function AccountScreen() {
 
   const profileLinks: LinkRow[] = [
     { label: 'Edit profile', route: '/edit-profile', icon: 'person-circle-outline', subtitle: 'Photo, name, phone and date of birth' },
+    { label: 'Spiritual Companion', route: '/companion', icon: 'sparkles-outline', subtitle: 'Reflect and ask questions with your AI guide' },
     { label: 'My Journey', route: '/journey', icon: 'trail-sign-outline', subtitle: 'Your practice and learning at a glance' },
     { label: 'Settings', route: '/settings', icon: 'settings-outline', subtitle: 'Password, notifications and preferences' },
   ];

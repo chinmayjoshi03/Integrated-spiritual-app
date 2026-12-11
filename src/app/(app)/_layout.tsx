@@ -31,6 +31,7 @@ export default function AuthenticatedLayout() {
       <Stack.Screen name="bookmarks" />
       <Stack.Screen name="notifications" />
       <Stack.Screen name="about" />
+      <Stack.Screen name="companion" />
 
       {/* Practice */}
       <Stack.Screen name="sadhana/index" />
